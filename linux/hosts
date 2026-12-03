@@ -1,0 +1,10 @@
+# ============================================================
+#  VM du cluster MPI (format hostfile OpenMPI)
+#  Une ligne par VM :   <IP Tailscale>   slots=<nombre de process>
+#  - La VM MAITRE (celle qui lance run.sh) doit etre en PREMIER.
+#  - IP Tailscale : affichee a la fin de setup-node.sh (ou : tailscale ip -4)
+#  - slots = nombre de vCPU de la VM (affiche par setup-node.sh)
+#  - Pour retirer une VM : mettre un # devant sa ligne.
+# ============================================================
+# 100.64.0.1   slots=2     # maitre
+# 100.64.0.2   slots=2     # VM de Ahmed

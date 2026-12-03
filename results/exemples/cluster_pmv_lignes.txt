@@ -1,0 +1,13 @@
+﻿Repartition : 192.168.1.157 x4
+mpiexec -hosts 1 192.168.1.157 4 -env MPICH_NETMASK 192.168.1.0/255.255.255.0 -wdir C:\MPI_TP\bin C:\MPI_TP\bin\pmv_lignes.exe 4000 3
+=== PMV par blocs de LIGNES : N=4000, P=4 ===
+Placement :
+  P0   sur DESKTOP-2Q0AEG6 : 1000 lignes (0..999)
+  P1   sur DESKTOP-2Q0AEG6 : 1000 lignes (1000..1999)
+  P2   sur DESKTOP-2Q0AEG6 : 1000 lignes (2000..2999)
+  P3   sur DESKTOP-2Q0AEG6 : 1000 lignes (3000..3999)
+Temps sequentiel        : 0.009510 s
+Temps parallele (total) : 0.016097 s  -> acceleration 0.591
+Temps calcul seul (max) : 0.004266 s  -> acceleration 2.229
+Verification vs sequentiel : OK
+CSV;lignes;4000;4;0.009510300;0.016097400;0.004265900;1

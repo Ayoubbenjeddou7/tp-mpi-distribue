@@ -1,0 +1,11 @@
+﻿mpiexec -n 4 C:\Users\Ayoub\Documents\IGL4\Sem1\AP\TP\bin\tpScatter.exe 10 4
+=== TP Scatterv/Gatherv : N=10, P=4, facteur=4 ===
+A initial      : [1 2 3 4 5 6 7 8 9 10]
+Repartition :
+  P0   sur DESKTOP-2Q0AEG6 : 3 elements (indices 0..2), somme locale = 24
+  P1   sur DESKTOP-2Q0AEG6 : 3 elements (indices 3..5), somme locale = 60
+  P2   sur DESKTOP-2Q0AEG6 : 2 elements (indices 6..7), somme locale = 60
+  P3   sur DESKTOP-2Q0AEG6 : 2 elements (indices 8..9), somme locale = 76
+A apres calcul : [4 8 12 16 20 24 28 32 36 40]
+Somme globale (Reduce) = 220 | attendue = facteur*N(N+1)/2 = 220 -> OK
+Temps parallele : 0.000419 s

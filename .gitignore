@@ -1,0 +1,15 @@
+# Binaires (recompiles par build.ps1 / linux/build.sh)
+bin/
+*.exe
+*.o
+
+# Enonces du professeur (non redistribues)
+TP - Enonce*.pdf
+TP MPI PMV.pdf
+
+# Fichier intermediaire du rapport (chemins locaux absolus)
+rapport/rapport.html
+
+# Python
+__pycache__/
+*.pyc

@@ -1,0 +1,12 @@
+# ============================================================
+#  Liste des PCs du cluster MPI
+#  Une ligne par PC :   <adresse IP ou nom>   <nombre de process>
+#  - Le PC MAITRE (celui qui lance run.ps1) doit etre en PREMIER.
+#  - Pour ajouter un PC : lancer setup-node.ps1 dessus, puis ajouter une ligne ici.
+#  - Pour retirer un PC : mettre un # devant sa ligne.
+#  - Conseil : nombre de process = nombre de coeurs physiques du PC.
+# ============================================================
+192.168.100.93     4
+# 192.168.1.20  4
+# 192.168.1.21  4
+192.168.100.10 4

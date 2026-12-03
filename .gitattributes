@@ -1,0 +1,11 @@
+# Les scripts Linux doivent garder des fins de ligne Unix, meme clones depuis Windows
+*.sh    text eol=lf
+linux/hosts text eol=lf
+*.c     text eol=lf
+*.h     text eol=lf
+*.py    text eol=lf
+# Scripts Windows
+*.ps1   text eol=crlf
+*.bat   text eol=crlf
+*.pdf   binary
+*.png   binary

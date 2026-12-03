@@ -1,0 +1,21 @@
+﻿mpiexec -n 3 C:\Users\Ayoub\Documents\IGL4\Sem1\AP\TP\bin\pmv_lignes.exe 7
+=== PMV par blocs de LIGNES : N=7, P=3 ===
+Placement :
+  P0   sur DESKTOP-2Q0AEG6 : 3 lignes (0..2)
+  P1   sur DESKTOP-2Q0AEG6 : 2 lignes (3..4)
+  P2   sur DESKTOP-2Q0AEG6 : 2 lignes (5..6)
+A =
+  -5  -8   0   8   0   7   8
+  -3  -8  -7   5  -3  -9   3
+   9  -2  -6   4  -3   2   6
+   7  -1   5   4   1   0   2
+  -3   1   1  -3  -1  -6  -7
+  -3  -7  -9   7  -5   5   8
+  -7   0  -6  -6  -8   9   5
+X = [ 2 6 0 3 -8 6 -4 ]
+Y = [ -24 -81 30 4 -9 11 66 ]
+Temps sequentiel        : 0.000000 s
+Temps parallele (total) : 0.000027 s  -> acceleration 0.004
+Temps calcul seul (max) : 0.000000 s  -> acceleration 0.998
+Verification vs sequentiel : OK
+CSV;lignes;7;3;0.000000100;0.000026700;0.000000100;1
