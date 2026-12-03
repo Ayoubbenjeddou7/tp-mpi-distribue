@@ -97,6 +97,7 @@ main() {
     echo "$OMPI_PREFIX/lib" > /etc/ld.so.conf.d/openmpi.conf && ldconfig
     cat > /etc/profile.d/openmpi.sh <<EOF
 export PATH=$OMPI_PREFIX/bin:\$PATH
+export HWLOC_COMPONENTS=-gl,-opencl
 EOF
     [[ $only_ompi -eq 1 ]] && exit 0
 
@@ -109,6 +110,9 @@ EOF
     # PATH d'OpenMPI aussi pour les connexions SSH non interactives (mpirun)
     grep -q "$OMPI_PREFIX/bin" "$MPI_HOME/.bashrc" 2>/dev/null \
         || sed -i "1i export PATH=$OMPI_PREFIX/bin:\$PATH" "$MPI_HOME/.bashrc"
+    # hwloc d'Ubuntu : sans ca, le plugin GL bloque mpirun/orted sur une VM avec bureau
+    grep -q HWLOC_COMPONENTS "$MPI_HOME/.bashrc" \
+        || sed -i "1i export HWLOC_COMPONENTS=-gl,-opencl" "$MPI_HOME/.bashrc"
     mkdir -p "$TP_DIR" "$MPI_HOME/.ssh"
     chmod 700 "$MPI_HOME/.ssh"
     touch "$MPI_HOME/.ssh/authorized_keys"

@@ -21,6 +21,7 @@ for l in "${lignes[@]}"; do
     info "--- $h ($slots slots) ---"
 
     if is_local_host "$h"; then
+        grep -q HWLOC_COMPONENTS ~/.bashrc || sed -i "1i $HWLOC_ENV_LINE" ~/.bashrc
         bash "$LINUX_DIR/build.sh" || pret=0
         noms[$(hostname)]+="$h "
         continue
@@ -40,6 +41,8 @@ for l in "${lignes[@]}"; do
     fi
     ok "  $v"
 
+    # orted (lance par SSH) a besoin de HWLOC_COMPONENTS, sinon il bloque sur une VM avec bureau
+    ssh -n "${SSH_OPTS[@]}" "$h" "grep -q HWLOC_COMPONENTS ~/.bashrc || sed -i '1i $HWLOC_ENV_LINE' ~/.bashrc"
     ssh -n "${SSH_OPTS[@]}" "$h" "mkdir -p '$ROOT'"
     if rsync -az --delete -e "ssh ${SSH_OPTS[*]}" "$ROOT/src" "$ROOT/linux" "$h:$ROOT/" < /dev/null \
         && ssh -n "${SSH_OPTS[@]}" "$h" "bash '$ROOT/linux/build.sh'"; then

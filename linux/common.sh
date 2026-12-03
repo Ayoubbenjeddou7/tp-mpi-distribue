@@ -11,6 +11,11 @@ SSH_OPTS=(-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout
 
 [[ -x $OMPI_PREFIX/bin/mpirun ]] && export PATH=$OMPI_PREFIX/bin:$PATH
 
+# OpenMPI utilise le hwloc d'Ubuntu, dont le plugin GL tente d'ouvrir l'affichage X
+# de la VM : mpirun reste alors bloque ("Authorization required..."). On le desactive.
+HWLOC_ENV_LINE='export HWLOC_COMPONENTS=-gl,-opencl'
+export HWLOC_COMPONENTS=${HWLOC_COMPONENTS:--gl,-opencl}
+
 info() { printf '\033[1;36m%s\033[0m\n' "$*" >&2; }
 ok()   { printf '\033[1;32m%s\033[0m\n' "$*" >&2; }
 warn() { printf '\033[1;33m%s\033[0m\n' "$*" >&2; }

@@ -66,4 +66,5 @@ else
 fi
 
 printf '\033[0;90m%s\033[0m\n' "${cmd[*]} $BIN_DIR/$prog ${args[*]:-}" >&2
-"${cmd[@]}" "$BIN_DIR/$prog" "${args[@]}"
+# < /dev/null : les programmes ne lisent rien, et mpirun ne doit pas avaler l'entree du script appelant
+"${cmd[@]}" -x HWLOC_COMPONENTS "$BIN_DIR/$prog" "${args[@]}" < /dev/null
