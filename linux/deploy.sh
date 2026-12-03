@@ -11,7 +11,9 @@ source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 command -v mpirun > /dev/null || die "OpenMPI introuvable : sudo bash linux/setup-node.sh --master"
 
 ref=$(mpirun --version | head -1)
-zref=$(ldd "$OMPI_PREFIX/lib/libopen-rte.so" | grep -c 'libz\.so')   # compile avec zlib ? (1/0)
+sref=$(ompi_sig)   # configuration de compilation du maitre (voir common.sh)
+[[ $sref == *external* || $sref == zlib=0* ]] \
+    && warn "OpenMPI du maitre : '$sref' -> relancez setup-node.sh ici (attendu : zlib=1, hwloc/event internes)"
 mapfile -t lignes < <(read_hosts)
 [[ ${#lignes[@]} -gt 0 ]] || die "aucune VM active dans $HOSTS_FILE"
 
@@ -42,10 +44,11 @@ for l in "${lignes[@]}"; do
     fi
     ok "  $v"
 
-    zr=$(ssh -n "${SSH_OPTS[@]}" "$h" "ldd $OMPI_PREFIX/lib/libopen-rte.so | grep -c 'libz\.so'")
-    if [[ $zr != "$zref" ]]; then
-        warn "  OpenMPI compile $([[ $zr == 0 ]] && echo SANS || echo AVEC) zlib, mais le maitre $([[ $zref == 0 ]] && echo SANS || echo AVEC) :"
-        warn "  relancez setup-node.sh (version GitHub a jour) sur la VM qui n'a pas zlib -> elle recompilera OpenMPI"
+    s=$(ssh -n "${SSH_OPTS[@]}" "$h" "$(declare -f ompi_sig); ompi_sig $OMPI_PREFIX")
+    if [[ $s != "$sref" ]]; then
+        warn "  OpenMPI compile differemment : '$s' (maitre : '$sref')"
+        warn "  attendu partout : zlib=1 hwloc=hwloc201 event=libevent2022 -> relancez setup-node.sh"
+        warn "  (version GitHub a jour) sur la VM qui differe : elle recompilera OpenMPI"
         pret=0; continue
     fi
 

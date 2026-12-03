@@ -53,6 +53,15 @@ mpi_net() {
     echo "$(( (n >> 24) & 255 )).$(( (n >> 16) & 255 )).$(( (n >> 8) & 255 )).$(( n & 255 ))/$p"
 }
 
+# Signature de compilation d'OpenMPI : doit etre IDENTIQUE sur toutes les VM
+# (zlib, hwloc et libevent internes ou systeme). Sur une autre VM :
+#   ssh h "$(declare -f ompi_sig); ompi_sig /opt/openmpi"
+ompi_sig() {
+    local p=${1:-$OMPI_PREFIX}
+    printf 'zlib=%s ' "$(ldd "$p/lib/libopen-rte.so" | grep -c 'libz\.so')"
+    "$p/bin/ompi_info" 2> /dev/null | awk '/MCA (hwloc|event):/ { sub(":", "", $2); printf "%s=%s ", $2, $3 }'
+}
+
 # Vrai si l'hote designe cette machine
 is_local_host() {
     local h=$1

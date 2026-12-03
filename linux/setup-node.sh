@@ -43,14 +43,17 @@ die()  { printf '\033[1;31mERREUR : %s\033[0m\n' "$*" >&2; exit 1; }
 # -----------------------------------------------------------------------------
 build_openmpi() {
     local prefix=${1:-$OMPI_PREFIX}
-    # Tous les noeuds doivent etre compiles AVEC zlib : sinon ORTE compresse ses messages
-    # sur un noeud et pas sur l'autre ("A compressed message ... could not be decompressed").
+    # Tous les noeuds doivent etre compiles A L'IDENTIQUE, quelle que soit la version d'Ubuntu :
+    #  - AVEC zlib, sinon "A compressed message ... could not be decompressed" ;
+    #  - hwloc et libevent INTERNES (et non ceux du systeme, presents sur certaines versions),
+    #    sinon "Data unpack had inadequate space" entre deux VM.
     if [[ -x $prefix/bin/mpirun ]] && "$prefix/bin/mpirun" --version 2>/dev/null | grep -q "$OMPI_VERSION"; then
-        if ldd "$prefix/lib/libopen-rte.so" 2>/dev/null | grep -q 'libz\.so'; then
+        if ldd "$prefix/lib/libopen-rte.so" 2>/dev/null | grep -q 'libz\.so' \
+           && ! ldd "$prefix/lib/libopen-pal.so" 2>/dev/null | grep -qE 'libhwloc|libevent'; then
             ok "OpenMPI $OMPI_VERSION deja installe dans $prefix"
             return
         fi
-        warn "OpenMPI $OMPI_VERSION a ete compile sans zlib : recompilation pour etre compatible avec les autres VM"
+        warn "OpenMPI $OMPI_VERSION n'a pas la configuration commune (zlib + hwloc/libevent internes) : recompilation"
     fi
     info "Compilation d'OpenMPI $OMPI_VERSION dans $prefix (10 a 20 minutes, une seule fois)..."
     local tmp; tmp=$(mktemp -d)
@@ -61,9 +64,12 @@ build_openmpi() {
         tar xjf ompi.tar.bz2
         cd "openmpi-$OMPI_VERSION"
         # Fortran inutile pour le TP (et c'est la partie la plus longue a compiler)
-        ./configure --prefix="$prefix" --disable-mpi-fortran --enable-silent-rules > configure.log 2>&1 \
+        ./configure --prefix="$prefix" --disable-mpi-fortran --enable-silent-rules \
+            --with-hwloc=internal --with-libevent=internal --with-pmix=internal > configure.log 2>&1 \
             || { tail -30 configure.log; exit 1; }
         make -j"$(nproc)" > make.log 2>&1 || { tail -40 make.log; exit 1; }
+        # ancienne installation effacee : sinon ses plugins (ex. mca_hwloc_external.so) resteraient
+        [[ -x $prefix/bin/mpirun ]] && rm -rf "$prefix"
         make install > install.log 2>&1 || { tail -20 install.log; exit 1; }
     ) || die "echec de la compilation d'OpenMPI (voir les lignes ci-dessus)"
     rm -rf "$tmp"
