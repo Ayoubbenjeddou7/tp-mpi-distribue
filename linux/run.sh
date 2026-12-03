@@ -60,6 +60,9 @@ else
     else
         warn "Reseau MPI non restreint (hosts contient des noms) : risque de blocage via l'IP NAT 10.0.2.15"
     fi
+    # Un process qui attend un message cede le CPU au lieu de boucler : sur une VM dont
+    # l'hote a peu de coeurs, la boucle active affame la carte reseau virtuelle (VM injoignable).
+    cmd+=(--mca mpi_yield_when_idle 1)
     cmd+=(--mca plm_rsh_no_tree_spawn 1
           --mca plm_rsh_args "-o BatchMode=yes -o StrictHostKeyChecking=accept-new"
           --wdir "$BIN_DIR")
