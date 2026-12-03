@@ -21,20 +21,23 @@ hostname -I          # doit afficher une adresse 192.168.x.x ou 172.20.x.x, PAS 
 ```
 
 ### L2. VM maître (la tienne)
-1. Depuis **PowerShell sous Windows** (tu tapes le mot de passe de la VM) :
-   ```powershell
-   scp -r "C:\Users\Ayoub\Documents\IGL4\Sem1\AP\TP" <user>@IP_VM:~/TP
+1. Dans la VM, cloner le projet depuis GitHub :
+   ```bash
+   sudo apt install -y git
+   git clone https://github.com/Ayoubbenjeddou7/tp-mpi-distribue.git ~/TP
    ```
-2. Dans la VM (15 à 25 min, à cause de la compilation d'OpenMPI) :
+2. Toujours dans la VM (15 à 25 min, à cause de la compilation d'OpenMPI) :
    ```bash
    cd ~/TP
    sudo bash linux/setup-node.sh --master --no-tailscale
    ```
+   Le script copie le projet dans `/home/mpi/mpi_tp`, avec l'historique Git : `git pull` fonctionne ensuite depuis ce dossier.
 3. Garde le bloc final : **Adresse**, **ligne hosts** et **clé publique** `ssh-ed25519 …`.
 
 ### L3. VM de chaque coéquipier
-Tu lui envoies `linux/setup-node.sh` et la clé publique du maître. Dans sa VM :
+Tu lui envoies la clé publique du maître. Dans sa VM :
 ```bash
+curl -fsSLO https://raw.githubusercontent.com/Ayoubbenjeddou7/tp-mpi-distribue/main/linux/setup-node.sh
 sudo bash setup-node.sh --no-tailscale --key "ssh-ed25519 AAAA... mpi@mpi-xxxx"
 ```
 Il te renvoie la ligne `192.168.x.y   slots=N` affichée à la fin.
