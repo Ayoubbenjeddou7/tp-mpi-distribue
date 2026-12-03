@@ -11,6 +11,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 command -v mpirun > /dev/null || die "OpenMPI introuvable : sudo bash linux/setup-node.sh --master"
 
 ref=$(mpirun --version | head -1)
+zref=$(ldd "$OMPI_PREFIX/lib/libopen-rte.so" | grep -c 'libz\.so')   # compile avec zlib ? (1/0)
 mapfile -t lignes < <(read_hosts)
 [[ ${#lignes[@]} -gt 0 ]] || die "aucune VM active dans $HOSTS_FILE"
 
@@ -40,6 +41,13 @@ for l in "${lignes[@]}"; do
         pret=0; continue
     fi
     ok "  $v"
+
+    zr=$(ssh -n "${SSH_OPTS[@]}" "$h" "ldd $OMPI_PREFIX/lib/libopen-rte.so | grep -c 'libz\.so'")
+    if [[ $zr != "$zref" ]]; then
+        warn "  OpenMPI compile $([[ $zr == 0 ]] && echo SANS || echo AVEC) zlib, mais le maitre $([[ $zref == 0 ]] && echo SANS || echo AVEC) :"
+        warn "  relancez setup-node.sh (version GitHub a jour) sur la VM qui n'a pas zlib -> elle recompilera OpenMPI"
+        pret=0; continue
+    fi
 
     # orted (lance par SSH) a besoin de HWLOC_COMPONENTS, sinon il bloque sur une VM avec bureau
     ssh -n "${SSH_OPTS[@]}" "$h" "grep -q HWLOC_COMPONENTS ~/.bashrc || sed -i '1i $HWLOC_ENV_LINE' ~/.bashrc"

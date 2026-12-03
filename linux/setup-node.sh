@@ -43,9 +43,14 @@ die()  { printf '\033[1;31mERREUR : %s\033[0m\n' "$*" >&2; exit 1; }
 # -----------------------------------------------------------------------------
 build_openmpi() {
     local prefix=${1:-$OMPI_PREFIX}
+    # Tous les noeuds doivent etre compiles AVEC zlib : sinon ORTE compresse ses messages
+    # sur un noeud et pas sur l'autre ("A compressed message ... could not be decompressed").
     if [[ -x $prefix/bin/mpirun ]] && "$prefix/bin/mpirun" --version 2>/dev/null | grep -q "$OMPI_VERSION"; then
-        ok "OpenMPI $OMPI_VERSION deja installe dans $prefix"
-        return
+        if ldd "$prefix/lib/libopen-rte.so" 2>/dev/null | grep -q 'libz\.so'; then
+            ok "OpenMPI $OMPI_VERSION deja installe dans $prefix"
+            return
+        fi
+        warn "OpenMPI $OMPI_VERSION a ete compile sans zlib : recompilation pour etre compatible avec les autres VM"
     fi
     info "Compilation d'OpenMPI $OMPI_VERSION dans $prefix (10 a 20 minutes, une seule fois)..."
     local tmp; tmp=$(mktemp -d)
@@ -87,7 +92,7 @@ main() {
     info "[1/6] Paquets systeme"
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -qq
-    local pkgs=(build-essential curl bzip2 ca-certificates openssh-server rsync)
+    local pkgs=(build-essential curl bzip2 ca-certificates openssh-server rsync zlib1g-dev)
     [[ $master -eq 1 ]] && pkgs+=(python3 python3-matplotlib)
     apt-get install -y -qq "${pkgs[@]}" > /dev/null
 
