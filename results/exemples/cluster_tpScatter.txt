@@ -1,0 +1,14 @@
+Repartition : 192.168.1.200 x4, 192.168.1.198 x2
+mpirun --mca btl_vader_single_copy_mechanism none --prefix /opt/openmpi --hostfile /tmp/tmp.JxqyoEuoX6 -n 6 --map-by slot --mca btl tcp,vader,self --mca btl_tcp_if_include 192.168.1.0/24 --mca oob_tcp_if_include 192.168.1.0/24 --mca plm_rsh_no_tree_spawn 1 --mca plm_rsh_args -o BatchMode=yes -o StrictHostKeyChecking=accept-new --wdir /home/mpi/mpi_tp/bin /home/mpi/mpi_tp/bin/tpScatter 20 3
+=== TP Scatterv/Gatherv : N=20, P=6, facteur=3 ===
+A initial      : [1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20]
+Repartition :
+  P0   sur mpi-7a99        : 4 elements (indices 0..3), somme locale = 30
+  P1   sur mpi-7a99        : 4 elements (indices 4..7), somme locale = 78
+  P2   sur mpi-7a99        : 3 elements (indices 8..10), somme locale = 90
+  P3   sur mpi-7a99        : 3 elements (indices 11..13), somme locale = 117
+  P4   sur mpi-d18a        : 3 elements (indices 14..16), somme locale = 144
+  P5   sur mpi-d18a        : 3 elements (indices 17..19), somme locale = 171
+A apres calcul : [3 6 9 12 15 18 21 24 27 30 33 36 39 42 45 48 51 54 57 60]
+Somme globale (Reduce) = 630 | attendue = facteur*N(N+1)/2 = 630 -> OK
+Temps parallele : 0.033099 s

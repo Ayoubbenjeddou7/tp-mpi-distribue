@@ -1,0 +1,31 @@
+Repartition : 192.168.1.200 x4, 192.168.1.198 x2
+mpirun --mca btl_vader_single_copy_mechanism none --prefix /opt/openmpi --hostfile /tmp/tmp.zDvV8pQLPP -n 6 --map-by slot --mca btl tcp,vader,self --mca btl_tcp_if_include 192.168.1.0/24 --mca oob_tcp_if_include 192.168.1.0/24 --mca plm_rsh_no_tree_spawn 1 --mca plm_rsh_args -o BatchMode=yes -o StrictHostKeyChecking=accept-new --wdir /home/mpi/mpi_tp/bin /home/mpi/mpi_tp/bin/pmv_lignes 8
+=== PMV par blocs de LIGNES : N=8, P=6 ===
+Placement :
+  P0   sur mpi-7a99        : 2 lignes (0..1)
+  P1   sur mpi-7a99        : 2 lignes (2..3)
+  P2   sur mpi-7a99        : 1 lignes (4..4)
+  P3   sur mpi-7a99        : 1 lignes (5..5)
+  P4   sur mpi-d18a        : 1 lignes (6..6)
+  P5   sur mpi-d18a        : 1 lignes (7..7)
+A =
+  -7   5   6   1  -6  -9   8   3
+  -9  -7  -8   7   8  -2  -2   3
+   9  -5   5  -3   5   0   5  -9
+   0  -9  -8  -2  -4  -7   5  -2
+   7   1   5   7  -2   3   1  -1
+   6  -1  -7   1   6   0  -5   5
+   5   6   8  -3  -3   3  -6   3
+   1  -8  -9   3  -6   3  -9   8
+X = [ -9 2 5 -1 -8 -7 7 7 ]
+Y = [ 290 -23 -131 46 -48 -140 -8 -53 ]
+Temps sequentiel        : 0.000000 s
+Temps parallele (total) : 0.024935 s  -> acceleration 0.000
+Temps calcul seul (max) : 0.000000 s  -> acceleration 1.968
+Decomposition de Tpar (vue du maitre, en % de Tseq) :
+  distribution de A (Scatterv) :     1.399 ms  (764437 %)
+  diffusion de X (Bcast)       :     0.007 ms  ( 3714 %)
+  calcul local                 :     0.000 ms  (   38 %)
+  rassemblement de Y           :    23.530 ms  (12857660 %)
+Verification vs sequentiel : OK
+CSV;lignes;8;6;0.000000183;0.024935304;0.000000093;1;0.001398920;0.000006797;0.000000069;0.023529518
