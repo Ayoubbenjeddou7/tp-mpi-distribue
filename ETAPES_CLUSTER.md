@@ -1,6 +1,31 @@
 # Cluster MPI sur VMs : ce que tu dois faire, étape par étape
 
-## ⚡ Mode actuel : réseau local commun (SANS Tailscale)
+## ✅ Configuration qui fonctionne (8 déc.) : Tailscale + maître en NAT
+
+Sur le PC maître, le pont VirtualBox sur le Wi-Fi corrompait les paquets entrants (≈ 15 Ko/s, MPI bloqué).
+La solution retenue est la suivante :
+- **VM maître** : *Réseau → NAT* (plus de pont), Tailscale `100.76.107.90`.
+- **VM worker** : *Accès par pont*, Tailscale `100.99.118.116`.
+- `linux/hosts` contient les IP `100.x`, maître en premier. MPI passe alors automatiquement par `tailscale0`.
+- **Laisser au moins 1 vCPU libre sur chaque VM** (maître : `slots=3` sur 4 vCPU). `tailscaled` chiffre tout le trafic :
+  si MPI occupe tous les vCPU, la VM devient injoignable. `run.sh` ajoute toujours `--mca mpi_yield_when_idle 1`.
+- Ajouter une VM : installer Tailscale avec la clé du tailnet (`setup-node.sh --authkey tskey-…`), puis ajouter sa ligne `100.x  slots=N` dans `hosts` et lancer `deploy.sh`.
+
+Pour joindre le maître (en NAT) depuis Windows, on passe par le worker. Ajouter ceci à `~/.ssh/config` :
+```
+Host mpi-worker
+    HostName 192.168.1.198
+    User mpi
+    IdentityFile ~/.ssh/id_ed25519_mpi_tp
+Host mpi-maitre
+    HostName 100.76.107.90
+    User mpi
+    IdentityFile ~/.ssh/id_ed25519_mpi_tp
+    ProxyJump mpi-worker
+```
+On se connecte ensuite avec `ssh mpi-maitre`.
+
+## Ancien mode : réseau local commun (SANS Tailscale)
 
 Toutes les VMs sont sur **le même Wi-Fi ou le même partage de connexion**. Tailscale n'est pas utilisé.
 MPI est restreint automatiquement au sous-réseau du maître (par exemple `192.168.1.0/24`).

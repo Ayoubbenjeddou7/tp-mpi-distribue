@@ -39,6 +39,7 @@ Dans VirtualBox :
 - **2 vCPU minimum.** Mettre le nombre de cœurs **physiques** du PC hôte moins 1 : les cœurs logiques (Hyper-Threading) n'aident pas ce calcul.
 - **4 Go de RAM** (2 Go suffisent pour les VMs non maîtres), **25 Go de disque**.
 - **Réseau : « Accès par pont » (bridged)** de préférence. Tailscale fonctionne aussi en NAT, mais une connexion directe entre VMs est plus probable en pont.
+  **Exception** : si le pont sur le Wi-Fi est lent ou perd des paquets (`scp` de quelques Mo vers la VM qui prend plusieurs minutes), passer cette VM en **NAT**. Tailscale traverse le NAT, et la connexion reste directe en général.
 
 ## 2. VM maître (la tienne)
 
@@ -130,6 +131,8 @@ En revanche, l'**accélération du calcul seul** peut dépasser ce qu'on obtenai
 | `There are not enough slots available` | `-n` plus grand que la somme des slots | Réduire `-n` ou augmenter les `slots=` dans `hosts` |
 | `ne lancez pas MPI en root` | Commande lancée avec sudo | `sudo -iu mpi` puis `cd ~/mpi_tp` |
 | Pare-feu | `ufw` activé sur une VM | `sudo ufw allow in on tailscale0` |
+| VM injoignable pendant un calcul (même `tailscale ping`) | Les processus MPI occupent tous les vCPU, et `tailscaled` n'a plus de CPU pour chiffrer | Dans `hosts`, mettre `slots` = vCPU − 1 ; toujours lancer par `run.sh` (`mpi_yield_when_idle`) ; redémarrer la VM si elle est figée |
+| Le premier échange MPI prend parfois de 10 à 60 s | Établissement des connexions TCP à travers Tailscale | Ce n'est pas mesuré (c'est avant le `MPI_Barrier` initial) : les temps restent valides |
 
 ## 8. Après le TP (sécurité)
 
