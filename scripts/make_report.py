@@ -70,53 +70,61 @@ def ligne_csv(csv_path, experience, version, n, p):
 
 def section_vm():
     """Section 4.5 : machines virtuelles Linux (OpenMPI), en local puis en cluster via Tailscale."""
-    loc, clu = dernier("bench_local_*.csv"), dernier("bench_cluster_*.csv")
-    if not clu:
+    loc = dernier("bench_local_*.csv")
+    clus = sorted((RES / "vm").glob("bench_cluster_*.csv"))  # du plus ancien au plus recent
+    if not clus:
         return ""
-    # Comparaison a N et P communs : avec / sans communication
+    clu = clus[-1]
+    p_max = lambda f: max(int(r["P"]) for r in csv.DictReader(open(f)))
+    pc_de = {4: "2 PCs", 5: "3 PCs"}  # P max selon la configuration de linux/hosts au moment du bench
+    # Comparaison a N commun : avec / sans communication, a P max de chaque configuration
     n_cmp = 2000
-    comp = ["<table><tr><th>Version</th><th>Mode</th><th>T<sub>seq</sub> (ms)</th><th>T<sub>par</sub> (ms)</th>"
+    comp = ["<table><tr><th>Version</th><th>Configuration</th><th>P</th><th>T<sub>seq</sub> (ms)</th><th>T<sub>par</sub> (ms)</th>"
             "<th>dont Scatterv A (ms)</th><th>dont rassemblement (ms)</th><th>S totale<br>(avec comm.)</th>"
             "<th>S calcul seul<br>(sans comm.)</th></tr>"]
+    configs = ([("local : 1 VM, 4 vCPU", loc, 4)] if loc else []) +               [(f"cluster : {pc_de.get(p_max(f), str(p_max(f)) + ' slots')} (Tailscale)", f, p_max(f)) for f in clus]
     for v in ("lignes", "colonnes"):
-        for nom, f in (("local (1 VM, 4 vCPU)", loc), ("cluster (2 VMs, Tailscale)", clu)):
-            r = f and ligne_csv(f, "vsN", v, n_cmp, 4)
+        for nom, f, pp in configs:
+            r = ligne_csv(f, "vsN", v, n_cmp, pp)
             if not r:
                 continue
             ts, tp, tc = float(r["tseq"]), float(r["tpar"]), float(r["tcalc"])
-            comp.append(f"<tr><td>{v}</td><td>{nom}</td><td>{ts*1000:.2f}</td><td>{tp*1000:.2f}</td>"
+            comp.append(f"<tr><td>{v}</td><td>{nom}</td><td>{pp}</td><td>{ts*1000:.2f}</td><td>{tp*1000:.2f}</td>"
                         f"<td>{float(r['t_scatter'])*1000:.2f}</td><td>{float(r['t_rassemblement'])*1000:.2f}</td>"
                         f"<td>{ts/tp:.3f}</td><td>{ts/tc:.2f}</td></tr>")
     comp.append("</table>")
+    pm = p_max(clu)
     tab_n, nb1, ok1 = tableau(clu, "vsN", "N", "N")
     tab_p, nb2, ok2 = tableau(clu, "vsP", "P", "P")
     verif = (f'<span class="ok">{nb1 + nb2} / {nb1 + nb2} OK</span>' if ok1 and ok2 else "<b>ERREURS</b>")
     img = lambda f, s: f'<img src="{f.with_name(f.stem + s).as_uri()}">' if f.with_name(f.stem + s).exists() else ""
-    ex = "".join(f"<h4>{t}</h4>{exemple(n)}" for t, n in (("tpScatter (4 processus sur 2 VMs)", "cluster_tpScatter"),
+    ex = "".join(f"<h4>{t}</h4>{exemple(n)}" for t, n in (("tpScatter (5 processus sur 3 PCs)", "cluster_tpScatter"),
                                                            ("PMV lignes, N = 8", "cluster_pmv_lignes_N8")))
     return f"""<h2 class="pb">4.5 Ex&eacute;cution distribu&eacute;e : cluster de VMs Linux (OpenMPI)</h2>
 <h3>Plate-forme</h3>
 <ul>
-<li>2 machines virtuelles Ubuntu (VirtualBox) sur 2 PCs diff&eacute;rents, OpenMPI 4.1.8 compil&eacute; &agrave; l'identique sur chaque VM
-(<code>linux/setup-node.sh</code>), d&eacute;ploiement par <code>linux/deploy.sh</code>, lancement par <code>linux/run.sh --cluster</code>.</li>
-<li><b>mpi-7a99</b> (ma&icirc;tre, 4 vCPU, 3 slots utilis&eacute;s) et <b>mpi-d18a</b> (worker, 1 vCPU, 1 slot) : P max = 4.
-Le fichier <code>linux/hosts</code> liste les n&oelig;uds : ajouter un PC = ajouter une ligne.</li>
-<li>R&eacute;seau : VPN <b>Tailscale</b> (interface <code>tailscale0</code>, connexion directe pair-&agrave;-pair, d&eacute;bit mesur&eacute; &asymp; 1 Mo/s).
-Le pont VirtualBox sur le Wi-Fi corrompait les paquets entrants du ma&icirc;tre (&asymp; 15 Ko/s) : le ma&icirc;tre est donc en NAT et MPI passe par le tunnel.</li>
+<li>3 machines virtuelles Ubuntu sur 3 PCs diff&eacute;rents, dont un sur un autre r&eacute;seau. OpenMPI 4.1.8 est compil&eacute; &agrave; l'identique sur chaque VM
+(<code>linux/setup-node.sh</code>), d&eacute;ploy&eacute; par <code>linux/deploy.sh</code> et lanc&eacute; par <code>linux/run.sh --cluster</code>.</li>
+<li><b>mpi-7a99</b> (ma&icirc;tre, 4 vCPU, 3 slots), <b>mpi-d18a</b> (1 vCPU, 1 slot) et <b>mpi-0736</b> (2 vCPU, 1 slot) : P max = {pm}.
+On laisse un vCPU libre par VM pour <code>tailscaled</code>, qui chiffre le trafic.
+Le fichier <code>linux/hosts</code> liste les n&oelig;uds : ajouter un PC revient &agrave; ajouter une ligne.
+Le 3<sup>e</sup> PC a &eacute;t&eacute; ajout&eacute; ainsi, sans modifier le code.</li>
+<li>R&eacute;seau : VPN <b>Tailscale</b> (interface <code>tailscale0</code>, connexions directes pair-&agrave;-pair, &asymp; 1 Mo/s mesur&eacute; entre les deux premiers PCs).
+Le pont VirtualBox sur le Wi-Fi corrompait les paquets entrants du ma&icirc;tre (&asymp; 15 Ko/s). Le ma&icirc;tre est donc en NAT, et MPI passe par le tunnel.</li>
 <li>Chaque point : meilleur temps sur 3 r&eacute;p&eacute;titions. R&eacute;sultats v&eacute;rifi&eacute;s contre le s&eacute;quentiel : {verif}.</li>
 </ul>
-<h3>Avec et sans communication (N = {n_cmp}, P = 4)</h3>
+<h3>Avec et sans communication (N = {n_cmp})</h3>
 {''.join(comp)}
-<p>En cluster, le temps parall&egrave;le est domin&eacute; par la distribution de A : le bloc du worker (N&sup2;/4 entiers, &asymp; 4 Mo pour N = 2000)
-traverse le r&eacute;seau &agrave; environ 1&ndash;7 Mo/s, contre plusieurs Go/s en m&eacute;moire partag&eacute;e. L'acc&eacute;l&eacute;ration totale s'effondre
-(&asymp; 0,003), alors que <b>l'acc&eacute;l&eacute;ration du calcul seul reste comparable au mode local</b> (S<sub>calc</sub> entre 1,2 et 3,5) :
-le calcul est bien r&eacute;parti, c'est la communication qui co&ucirc;te. Cela confirme quantitativement l'analyse du &sect;5.1.</p>
-<h3>Cluster : acc&eacute;l&eacute;ration en fonction de N (P = 4)</h3>
+<p>En cluster, le temps parall&egrave;le est domin&eacute; par la distribution de A : les blocs des n&oelig;uds distants (N&sup2;/P entiers chacun, &asymp; 3 &agrave; 4 Mo
+pour N = 2000) traversent le r&eacute;seau &agrave; quelques Mo/s, contre plusieurs Go/s en m&eacute;moire partag&eacute;e. L'acc&eacute;l&eacute;ration totale s'effondre.
+Ajouter un PC augmente le volume envoy&eacute; sur le r&eacute;seau et ne l'am&eacute;liore donc pas. <b>L'acc&eacute;l&eacute;ration du calcul seul</b> profite
+au contraire des c&oelig;urs suppl&eacute;mentaires : le calcul est bien r&eacute;parti, c'est la communication qui co&ucirc;te. Cela confirme l'analyse du &sect;5.1.</p>
+<h3>Cluster : acc&eacute;l&eacute;ration en fonction de N (P = {pm})</h3>
 {img(clu, "_vsN.png")}
 {tab_n}
 <h3>Cluster : acc&eacute;l&eacute;ration en fonction de P (N = 2000)</h3>
-<p>P = 1 &agrave; 3 restent sur le ma&icirc;tre (communication en m&eacute;moire) ; P = 4 ajoute le worker distant : T<sub>par</sub> passe
-alors de quelques ms &agrave; pr&egrave;s d'une seconde.</p>
+<p>P = 1 &agrave; 3 restent sur le ma&icirc;tre (communication en m&eacute;moire). &Agrave; partir de P = 4, des n&oelig;uds distants s'ajoutent :
+T<sub>par</sub> passe alors de quelques ms &agrave; environ une seconde.</p>
 {img(clu, "_vsP.png")}
 {tab_p}
 {img(clu, "_decomp.png")}

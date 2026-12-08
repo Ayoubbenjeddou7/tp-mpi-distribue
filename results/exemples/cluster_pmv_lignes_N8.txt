@@ -1,11 +1,12 @@
-Repartition : 100.76.107.90 x3, 100.99.118.116 x1
-mpirun --mca btl_vader_single_copy_mechanism none --prefix /opt/openmpi --hostfile /tmp/tmp.VpOMamASZO -n 4 --map-by slot --mca btl tcp,vader,self --mca btl_tcp_if_include tailscale0 --mca oob_tcp_if_include tailscale0 --mca mpi_yield_when_idle 1 --mca plm_rsh_no_tree_spawn 1 --mca plm_rsh_args -o BatchMode=yes -o StrictHostKeyChecking=accept-new --wdir /home/mpi/mpi_tp/bin /home/mpi/mpi_tp/bin/pmv_lignes 8
-=== PMV par blocs de LIGNES : N=8, P=4 ===
+Repartition : 100.76.107.90 x3, 100.99.118.116 x1, 100.116.182.14 x1
+mpirun --mca btl_vader_single_copy_mechanism none --prefix /opt/openmpi --hostfile /tmp/tmp.tYlJfAncZh -n 5 --map-by slot --mca btl tcp,vader,self --mca btl_tcp_if_include tailscale0 --mca oob_tcp_if_include tailscale0 --mca mpi_yield_when_idle 1 --mca plm_rsh_no_tree_spawn 1 --mca plm_rsh_args -o BatchMode=yes -o StrictHostKeyChecking=accept-new --wdir /home/mpi/mpi_tp/bin /home/mpi/mpi_tp/bin/pmv_lignes 8
+=== PMV par blocs de LIGNES : N=8, P=5 ===
 Placement :
   P0   sur mpi-7a99        : 2 lignes (0..1)
   P1   sur mpi-7a99        : 2 lignes (2..3)
   P2   sur mpi-7a99        : 2 lignes (4..5)
-  P3   sur mpi-d18a        : 2 lignes (6..7)
+  P3   sur mpi-d18a        : 1 lignes (6..6)
+  P4   sur mpi-0736        : 1 lignes (7..7)
 A =
   -7   5   6   1  -6  -9   8   3
   -9  -7  -8   7   8  -2  -2   3
@@ -18,12 +19,12 @@ A =
 X = [ -9 2 5 -1 -8 -7 7 7 ]
 Y = [ 290 -23 -131 46 -48 -140 -8 -53 ]
 Temps sequentiel        : 0.000000 s
-Temps parallele (total) : 0.031956 s  -> acceleration 0.000
-Temps calcul seul (max) : 0.000000 s  -> acceleration 1.187
+Temps parallele (total) : 0.155417 s  -> acceleration 0.000
+Temps calcul seul (max) : 0.000000 s  -> acceleration 1.420
 Decomposition de Tpar (vue du maitre, en % de Tseq) :
-  distribution de A (Scatterv) :     0.012 ms  ( 6781 %)
-  diffusion de X (Bcast)       :     0.006 ms  ( 3424 %)
-  calcul local                 :     0.000 ms  (   39 %)
-  rassemblement de Y           :    31.938 ms  (17357352 %)
+  distribution de A (Scatterv) :     0.040 ms  (14178 %)
+  diffusion de X (Bcast)       :     0.009 ms  ( 3226 %)
+  calcul local                 :     0.000 ms  (   44 %)
+  rassemblement de Y           :   155.367 ms  (54706750 %)
 Verification vs sequentiel : OK
-CSV;lignes;8;4;0.000000184;0.031956375;0.000000155;1;0.000012477;0.000006300;0.000000071;0.031937527
+CSV;lignes;8;5;0.000000284;0.155416721;0.000000200;1;0.000040266;0.000009161;0.000000124;0.155367170

@@ -1,12 +1,13 @@
-Repartition : 100.76.107.90 x3, 100.99.118.116 x1
-mpirun --mca btl_vader_single_copy_mechanism none --prefix /opt/openmpi --hostfile /tmp/tmp.4BKj15FxSu -n 4 --map-by slot --mca btl tcp,vader,self --mca btl_tcp_if_include tailscale0 --mca oob_tcp_if_include tailscale0 --mca mpi_yield_when_idle 1 --mca plm_rsh_no_tree_spawn 1 --mca plm_rsh_args -o BatchMode=yes -o StrictHostKeyChecking=accept-new --wdir /home/mpi/mpi_tp/bin /home/mpi/mpi_tp/bin/tpScatter 20 3
-=== TP Scatterv/Gatherv : N=20, P=4, facteur=3 ===
+Repartition : 100.76.107.90 x3, 100.99.118.116 x1, 100.116.182.14 x1
+mpirun --mca btl_vader_single_copy_mechanism none --prefix /opt/openmpi --hostfile /tmp/tmp.N8xNwjchye -n 5 --map-by slot --mca btl tcp,vader,self --mca btl_tcp_if_include tailscale0 --mca oob_tcp_if_include tailscale0 --mca mpi_yield_when_idle 1 --mca plm_rsh_no_tree_spawn 1 --mca plm_rsh_args -o BatchMode=yes -o StrictHostKeyChecking=accept-new --wdir /home/mpi/mpi_tp/bin /home/mpi/mpi_tp/bin/tpScatter 20 3
+=== TP Scatterv/Gatherv : N=20, P=5, facteur=3 ===
 A initial      : [1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20]
 Repartition :
-  P0   sur mpi-7a99        : 5 elements (indices 0..4), somme locale = 45
-  P1   sur mpi-7a99        : 5 elements (indices 5..9), somme locale = 120
-  P2   sur mpi-7a99        : 5 elements (indices 10..14), somme locale = 195
-  P3   sur mpi-d18a        : 5 elements (indices 15..19), somme locale = 270
+  P0   sur mpi-7a99        : 4 elements (indices 0..3), somme locale = 30
+  P1   sur mpi-7a99        : 4 elements (indices 4..7), somme locale = 78
+  P2   sur mpi-7a99        : 4 elements (indices 8..11), somme locale = 126
+  P3   sur mpi-d18a        : 4 elements (indices 12..15), somme locale = 174
+  P4   sur mpi-0736        : 4 elements (indices 16..19), somme locale = 222
 A apres calcul : [3 6 9 12 15 18 21 24 27 30 33 36 39 42 45 48 51 54 57 60]
 Somme globale (Reduce) = 630 | attendue = facteur*N(N+1)/2 = 630 -> OK
-Temps parallele : 0.077063 s
+Temps parallele : 0.376425 s
